@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sticker Pop Studio — Emoji Kitchen &amp; Photo-to-Emoji Maker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'system-ui', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FFFDF7',
+            butter: '#FFE66D',
+            coral: '#FF5E7E',
+            berry: '#FF3B6B',
+            grape: '#7C5CFF',
+            mint: '#10B981',
+            sky: '#0EA5E9',
+            ink: '#181826',
+          },
+          boxShadow: {
+            tactile: '0 4px 0 #181826',
+            tactileSm: '0 3px 0 #181826',
+            tactileBerry: '0 4px 0 #B81D46',
+            tactileGrape: '0 4px 0 #4F32C7',
+            tactileMint: '0 4px 0 #047857',
+            card: '0 8px 24px rgba(24, 24, 38, 0.07)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: #FFFDF7;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(255, 230, 109, 0.34) 0%, transparent 38%),
+        radial-gradient(circle at 88% 14%, rgba(124, 92, 255, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 50% 95%, rgba(255, 94, 126, 0.12) 0%, transparent 45%);
+      color: #181826;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', system-ui, sans-serif;
+    }
+
+    .checkerboard {
+      background-color: #f8fafc;
+      background-image:
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+
+    .emoji-glyph {
+      font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+      line-height: 1;
+    }
+
+    .btn-pop {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+    .btn-pop:hover {
+      transform: translateY(-1px);
+    }
+    .btn-pop:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #181826 !important;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.84) rotate(-3deg); opacity: 0.4; }
+      65% { transform: scale(1.05) rotate(1deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .animate-pop-in {
+      animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header & Live Status Strip -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-ink">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-butter border-2 border-ink shadow-tactileSm flex items-center justify-center text-2xl emoji-glyph select-none">
+          🍳
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-bold text-xl sm:text-2xl tracking-tight text-ink">
+              Sticker Pop Studio
+            </h1>
+            <span class="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+              ● 100% Local Canvas
+            </span>
+          </div>
+          <p class="text-xs text-slate-600 font-medium">
+            Emoji Kitchen Mashups &amp; Photo-to-Emoji Stickers • Zero External Image Failures
+          </p>
+        </div>
+      </div>
+
+      <!-- Primary Mode Tabs -->
+      <nav class="flex items-center gap-2 bg-amber-50 p-1 rounded-2xl border-2 border-ink" role="tablist">
+        <button
+          id="tab-btn-kitchen"
+          role="tab"
+          aria-selected="true"
+          onclick="switchMode('kitchen')"
+          class="px-3.5 py-2 rounded-xl font-display font-semibold text-xs sm:text-sm bg-berry text-white border-2 border-ink shadow-tactileSm btn-pop flex items-center gap-1.5"
+        >
+          <span class="emoji-glyph">🍳</span>
+          <span>Emoji Kitchen</span>
+        </button>
+        <button
+          id="tab-btn-photo"
+          role="tab"
+          aria-selected="false"
+          onclick="switchMode('photo')"
+          class="px-3.5 py-2 rounded-xl font-display font-semibold text-xs sm:text-sm text-ink hover:bg-white/80 border-2 border-transparent btn-pop flex items-center gap-1.5"
+        >
+          <span class="emoji-glyph">📸</span>
+          <span>Photo to Emoji</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Live Status / Action Confirmation Banner -->
+    <div class="bg-slate-900 text-white border-t border-slate-800">
+      <div class="max-w-6xl mx-auto px-4 py-1.5 flex items-center justify-between gap-3 text-xs">
+        <div id="live-status-bar" class="flex items-center gap-2 truncate font-medium text-amber-200">
+          <span id="status-dot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+          <span id="status-message">Ready! Pick two emojis or upload a photo, then Download PNG or Copy to Keyboard.</span>
+        </div>
+        <div class="hidden md:flex items-center gap-2 text-[11px] text-slate-300 shrink-0">
+          <span>Shortcut:</span>
+          <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 font-mono text-amber-300">Ctrl+C</kbd>
+          <span>/</span>
+          <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 font-mono text-amber-300">Cmd+C</kbd>
+          <span>to Copy PNG</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 sm:py-7 space-y-6">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: EMOJI KITCHEN (MASHUP MIXER)                                   -->
+    <!-- ===================================================================== -->
+    <section id="panel-kitchen" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left / Center Controls & Emoji Pantry (7 cols) -->
+        <div class="lg:col-span-7 space-y-5">
+
+          <!-- Slot A + Slot B Mixer Card -->
+          <div class="bg-white rounded-3xl border-2 border-ink shadow-card p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-display font-bold text-lg text-ink flex items-center gap-2">
+                <span>🧪</span> Ingredient Slots
+              </h2>
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  onclick="swapSlots()"
+                  class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-ink border-2 border-ink shadow-tactileSm btn-pop text-xs font-bold flex items-center gap-1"
+                  title="Swap Slot A and Slot B"
+                >
+                  <span>⇄</span> Swap
+                </button>
+                <button
+                  type="button"
+                  onclick="randomizeMashup()"
+                  class="px-3 py-1.5 rounded-xl bg-grape text-white border-2 border-ink shadow-tactileSm btn-pop text-xs font-bold flex items-center gap-1"
+                >
+                  <span>🎲</span> Surprise Me
+                </button>
+              </div>
+            </div>
+
+            <!-- Two Active Ingredient Slots -->
+            <div class="grid grid-cols-2 gap-3 sm:gap-4">
+              <button
+                type="button"
+                id="slot-a-btn"
+                onclick="setActiveSlot('A')"
+                class="p-3.5 sm:p-4 rounded-2xl border-2 border-ink bg-amber-50 ring-4 ring-berry/25 text-left transition flex items-center justify-between gap-2"
+              >
+                <div>
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-berry text-white">
+                    Slot A • Base
+                  </span>
+                  <div id="slot-a-label" class="text-xs text-slate-600 font-semibold mt-1.5">Tap pantry to set</div>
+                </div>
+                <span id="slot-a-glyph" class="text-4xl sm:text-5xl emoji-glyph select-none">😎</span>
+              </button>
+
+              <button
+                type="button"
+                id="slot-b-btn"
+                onclick="setActiveSlot('B')"
+                class="p-3.5 sm:p-4 rounded-2xl border-2 border-ink bg-white hover:bg-slate-50 text-left transition flex items-center justify-between gap-2"
+              >
+                <div>
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-grape text-white">
+                    Slot B • Mix
+                  </span>
+                  <div id="slot-b-label" class="text-xs text-slate-600 font-semibold mt-1.5">Tap pantry to set</div>
+                </div>
+                <span id="slot-b-glyph" class="text-4xl sm:text-5xl emoji-glyph select-none">🥶</span>
+              </button>
+            </div>
+
+            <!-- Mashup Mode & Sticker Options -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+              <div>
+                <label for="mashup-mode" class="block text-xs font-bold text-slate-700 mb-1">Mashup Mode</label>
+                <select
+                  id="mashup-mode"
+                  onchange="updateKitchenSettings()"
+                  class="w-full px-3 py-2 rounded-xl border-2 border-ink bg-white font-semibold text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-grape"
+                >
+                  <option value="fusion">✨ Fusion Blend</option>
+                  <option value="hat">🎩 Hat &amp; Topper</option>
+                  <option value="split">🌗 Split Hybrid</option>
+                  <option value="burst">💥 Burst Combo</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="kitchen-export-size" class="block text-xs font-bold text-slate-700 mb-1">Export Size</label>
+                <select
+                  id="kitchen-export-size"
+                  onchange="updateKitchenSettings()"
+                  class="w-full px-3 py-2 rounded-xl border-2 border-ink bg-white font-semibold text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-grape"
+                >
+                  <option value="512">512×512 HD Sticker</option>
+                  <option value="128">128×128 Chat / Discord</option>
+                </select>
+              </div>
+
+              <div class="flex items-end">
+                <label class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl border-2 border-ink bg-cream cursor-pointer select-none">
+                  <input
+                    id="kitchen-outline"
+                    type="checkbox"
+                    checked
+                    onchange="renderKitchen(true)"
+                    class="w-4 h-4 accent-berry rounded"
+                  />
+                  <span class="text-xs sm:text-sm font-bold text-ink">White Die-Cut Border</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Curated Quick Combos -->
+            <div class="pt-1">
+              <div class="text-xs font-bold text-slate-600 mb-2">⚡ Quick Combos</div>
+              <div id="quick-combos-container" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <!-- Searchable Categorized Emoji Pantry -->
+          <div class="bg-white rounded-3xl border-2 border-ink shadow-card p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h2 class="font-display font-bold text-lg text-ink flex items-center gap-2">
+                <span>🧺</span> Emoji Pantry
+              </h2>
+              <div class="relative w-full sm:w-56">
+                <input
+                  id="pantry-search"
+                  type="text"
+                  oninput="renderPantry()"
+                  placeholder="Search emoji or name..."
+                  class="w-full pl-3.5 pr-8 py-2 rounded-xl border-2 border-ink bg-cream text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-berry"
+                />
+                <button
+                  type="button"
+                  onclick="clearPantrySearch()"
+                  class="hidden id-clear-search absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-ink text-xs font-bold"
+                  aria-label="Clear search"
+                >✕</button>
+              </div>
+            </div>
+
+            <!-- Category Pills -->
+            <div id="pantry-categories" class="flex flex-wrap gap-1.5"></div>
+
+            <!-- Pantry Emoji Grid -->
+            <div id="pantry-grid" class="grid grid-cols-5 sm:grid-cols-8 gap-2 max-h-64 overflow-y-auto custom-scroll pr-1"></div>
+          </div>
+        </div>
+
+        <!-- Right Sticker Preview & Download / Copy Actions (5 cols) -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border-2 border-ink shadow-card p-4 sm:p-6 flex flex-col items-center space-y-4">
+          <div class="w-full flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-butter text-ink border border-ink">
+              Live Sticker Preview
+            </span>
+            <span id="kitchen-formula-badge" class="text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full">
+              😎 + 🥶 • Fusion
+            </span>
+          </div>
+
+          <!-- Checkerboard Canvas Box -->
+          <div class="w-full max-w-[300px] aspect-square rounded-3xl checkerboard border-2 border-ink p-3 flex items-center justify-center relative overflow-hidden">
+            <canvas
+              id="kitchen-canvas"
+              width="512"
+              height="512"
+              class="w-full h-full object-contain animate-pop-in"
+            ></canvas>
+          </div>
+
+          <!-- Primary Download & Keyboard Copy Buttons -->
+          <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button
+              type="button"
+              id="kitchen-download-btn"
+              onclick="downloadKitchenPNG()"
+              class="px-4 py-3 rounded-2xl bg-berry text-white font-display font-bold text-sm border-2 border-ink shadow-tactileBerry btn-pop flex items-center justify-center gap-2"
+            >
+              <span>⬇️</span>
+              <span>Download PNG</span>
+            </button>
+            <button
+              type="button"
+              id="kitchen-copy-btn"
+              onclick="copyKitchenToKeyboard()"
+              class="px-4 py-3 rounded-2xl bg-ink text-white font-display font-bold text-sm border-2 border-ink shadow-tactile btn-pop flex items-center justify-center gap-2"
+            >
+              <span>⌨️</span>
+              <span id="kitchen-copy-label">Copy to Keyboard</span>
+            </button>
+          </div>
+
+          <!-- Instant Image Preview & Fallback Save Strip (Always Accessible) -->
+          <div id="kitchen-save-strip" class="w-full rounded-2xl bg-amber-50 border-2 border-ink p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-ink">🖼️ Ready-to-Save Sticker Image</span>
+              <span class="text-[11px] font-semibold text-slate-600">Right-click / Long-press to save</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="w-16 h-16 rounded-xl checkerboard border border-ink p-1 shrink-0 flex items-center justify-center">
+                <img
+                  id="kitchen-preview-img"
+                  alt="Generated Emoji Kitchen Sticker"
+                  class="w-full h-full object-contain select-all"
+                />
+              </div>
+              <div class="flex-1 min-w-0 space-y-1.5">
+                <p id="kitchen-save-status" class="text-[11px] text-slate-700 leading-snug">
+                  Click <strong>Download PNG</strong> to save the file or <strong>Copy to Keyboard</strong> to paste with Ctrl+V / Cmd+V.
+                </p>
+                <div class="flex flex-wrap gap-1.5">
+                  <a
+                    id="kitchen-direct-link"
+                    href="#"
+                    download="emoji-kitchen.png"
+                    class="px-2.5 py-1 rounded-lg bg-mint text-white border border-ink text-[11px] font-bold hover:opacity-95 inline-flex items-center gap-1"
+                  >
+                    <span>💾</span> Save File Link
+                  </a>
+                  <button
+                    type="button"
+                    onclick="copyKitchenToKeyboard()"
+                    class="px-2.5 py-1 rounded-lg bg-white text-ink border border-ink text-[11px] font-bold hover:bg-slate-100 inline-flex items-center gap-1"
+                  >
+                    <span>📋</span> Copy PNG
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Creations Strip -->
+      <div class="bg-white rounded-3xl border-2 border-ink shadow-card p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display font-bold text-base sm:text-lg text-ink flex items-center gap-2">
+            <span>🕒</span> Recent Creations
+          </h3>
+          <button
+            type="button"
+            onclick="clearRecentCreations()"
+            class="text-xs font-bold text-berry hover:underline"
+          >
+            Clear History
+          </button>
+        </div>
+        <div id="recent-creations-grid" class="flex items-center gap-3 overflow-x-auto custom-scroll pb-1 min-h-[76px]">
+          <span class="text-xs text-slate-400">Your mashups will appear here automatically.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: PHOTO TO EMOJI MAKER                                           -->
+    <!-- ===================================================================== -->
+    <section id="panel-photo" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left Controls: Upload, Presets, Framing, Style, Accessories (7 cols) -->
+        <div class="lg:col-span-7 space-y-5">
+
+          <!-- Upload & Built-in Sample Avatars -->
+          <div class="bg-white rounded-3xl border-2 border-ink shadow-card p-4 sm:p-5 space-y-4">
+            <h2 class="font-display font-bold text-lg text-ink flex items-center gap-2">
+              <span>🖼️</span> Source Photo or Instant Mascot
+            </h2>
+
+            <!-- Dropzone + File Picker -->
+            <div
+              id="photo-dropzone"
+              ondragover="handlePhotoDragOver(event)"
+              ondragleave="handlePhotoDragLeave(event)"
+              ondrop="handlePhotoDrop(event)"
+              class="rounded-2xl border-2 border-dashed border-ink bg-amber-50/70 hover:bg-amber-100/70 p-4 text-center transition cursor-pointer"
+              onclick="document.getElementById('photo-file-input').click()"
+            >
+              <input
+                id="photo-file-input"
+                type="file"
+                accept="image/*"
+                onchange="handlePhotoFileChange(event)"
+                class="hidden"
+              />
+              <div class="text-3xl mb-1 emoji-glyph">📤</div>
+              <p class="text-sm font-bold text-ink">Tap to choose a photo or drag &amp; drop here</p>
+              <p class="text-xs text-slate-600 mt-0.5">Works offline with JPG, PNG, WebP • Never leaves your browser</p>
+            </div>
+
+            <!-- Built-in Drawn Sample Portraits (Zero Network Dependencies) -->
+            <div>
+              <div class="text-xs font-bold text-slate-600 mb-2">✨ Or try an instant built-in portrait:</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button
+                  type="button"
+                  onclick="loadSamplePortrait('cat')"
+                  class="px-3 py-2 rounded-xl border-2 border-ink bg-white hover:bg-amber-50 shadow-tactileSm btn-pop text-xs font-bold flex items-center justify-center gap-1.5"
+                >
+                  <span class="emoji-glyph text-base">🐱</span> Cute Cat
+                </button>
+                <button
+                  type="button"
+                  onclick="loadSamplePortrait('smiley')"
+                  class="px-3 py-2 rounded-xl border-2 border-ink bg-white hover:bg-amber-50 shadow-tactileSm btn-pop text-xs font-bold flex items-center justify-center gap-1.5"
+                >
+                  <span class="emoji-glyph text-base">😄</span> Happy Smiley
+                </button>
+                <button
+                  type="button"
+                  onclick="loadSamplePortrait('sunny')"
+                  class="px-3 py-2 rounded-xl border-2 border-ink bg-white hover:bg-amber-50 shadow-tactileSm btn-pop text-xs font-bold flex items-center justify-center gap-1.5"
+                >
+                  <span class="emoji-glyph text-base">☀️</span> Sunny Char
+                </button>
+                <button
+                  type="button"
+                  onclick="loadSamplePortrait('star')"
+                  class="px-3 py-2 rounded-xl border-2 border-ink bg-white hover:bg-amber-50 shadow-tactileSm btn-pop text-xs font-bold flex items-center justify-center gap-1.5"
+                >
+                  <span class="emoji-glyph text-base">⭐</span> Star Mascot
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Framing, Shape & Emoji Style -->
+          <div class="bg-white rounded-3xl border-2 border-ink shadow-card p-4 sm:p-5 space-y-4">
+            <h2 class="font-display font-bold text-lg text-ink flex items-center gap-2">
+              <span>🎨</span> Badge Shape &amp; Emoji Filter
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Zoom Slider -->
+              <div>
+                <div class="flex items-center justify-between text-xs font-bold text-slate-700 mb-1">
+                  <span>Zoom Level</span>
+                  <span id="photo-zoom-readout" class="text-grape font-extrabold">1.00x</span>
+                </div>
+                <input
+                  id="photo-zoom"
+                  type="range"
+                  min="0.5"
+                  max="2.5"
+                  step="0.05"
+                  value="1"
+                  oninput="updatePhotoControls()"
+                  class="w-full accent-grape cursor-pointer"
+                />
+                <div class="flex justify-between items-center mt-1">
+                  <span class="text-[11px] text-slate-500">Drag preview to pan</span>
+                  <button
+                    type="button"
+                    onclick="resetPhotoPanZoom()"
+                    class="text-[11px] font-bold text-grape hover:underline"
+                  >
+                    Reset Pan/Zoom
+                  </button>
+                </div>
+              </div>
+
+              <!-- Export Resolution -->
+              <div>
+                <label for="photo-export-size" class="block text-xs font-bold text-slate-700 mb-1">Export Resolution</label>
+                <select
+                  id="photo-export-size"
+                  onchange="renderPhotoEmoji()"
+                  class="w-full px-3 py-2 rounded-xl border-2 border-ink bg-white font-semibold text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-grape"
+                >
+                  <option value="512">512×512 HD Sticker</option>
+                  <option value="128">128×128 Chat / Discord</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Badge Shape Selector -->
+            <div>
+              <div class="text-xs font-bold text-slate-700 mb-1.5">Badge Shape</div>
+              <div class="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  data-shape="circle"
+                  onclick="setPhotoShape('circle')"
+                  class="photo-shape-btn px-3 py-2 rounded-xl border-2 border-ink bg-grape text-white shadow-tactileSm btn-pop text-xs font-bold"
+                >
+                  ⚪ Circle
+                </button>
+                <button
+                  type="button"
+                  data-shape="squircle"
+                  onclick="setPhotoShape('squircle')"
+                  class="photo-shape-btn px-3 py-2 rounded-xl border-2 border-ink bg-white text-ink shadow-tactileSm btn-pop text-xs font-bold"
+                >
+                  ▢ Squircle
+                </button>
+                <button
+                  type="button"
+                  data-shape="sticker"
+                  onclick="setPhotoShape('sticker')"
+                  class="photo-shape-btn px-3 py-2 rounded-xl border-2 border-ink bg-white text-ink shadow-tactileSm btn-pop text-xs font-bold"
+                >
+                  🏷️ Die-Cut
+                </button>
+              </div>
+            </div>
+
+            <!-- Emoji Style Filters -->
+            <div>
+              <div class="text-xs font-bold text-slate-700 mb-1.5">Emoji Art Style</div>
+              <div id="photo-style-pills" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+            </div>
+          </div>
+
+          <!-- Tap-to-Add Emoji Accessories -->
+          <div class="bg-white rounded-3xl border-2 border-ink shadow-card p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display font-bold text-lg text-ink flex items-center gap-2">
+                <span>🎩</span> Emoji Accessories
+              </h2>
+              <button
+                type="button"
+                onclick="clearPhotoAccessories()"
+                class="text-xs font-bold text-berry hover:underline"
+              >
+                Clear Accessories
+              </button>
+            </div>
+            <p class="text-xs text-slate-600">Tap any accessory to stamp it onto your photo emoji sticker:</p>
+            <div id="photo-accessories-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Right Photo Emoji Preview & Download / Copy Actions (5 cols) -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border-2 border-ink shadow-card p-4 sm:p-6 flex flex-col items-center space-y-4">
+          <div class="w-full flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-purple-100 text-grape border border-grape/40">
+              Photo Sticker Canvas
+            </span>
+            <span id="photo-style-badge" class="text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full">
+              Glossy 3D
+            </span>
+          </div>
+
+          <!-- Interactive Pan/Zoom Canvas Box -->
+          <div class="w-full max-w-[300px] aspect-square rounded-3xl checkerboard border-2 border-ink p-3 flex items-center justify-center relative overflow-hidden">
+            <canvas
+              id="photo-canvas"
+              width="512"
+              height="512"
+              class="w-full h-full object-contain cursor-grab active:cursor-grabbing touch-none"
+            ></canvas>
+          </div>
+
+          <!-- Download & Keyboard Copy Buttons -->
+          <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button
+              type="button"
+              id="photo-download-btn"
+              onclick="downloadPhotoPNG()"
+              class="px-4 py-3 rounded-2xl bg-grape text-white font-display font-bold text-sm border-2 border-ink shadow-tactileGrape btn-pop flex items-center justify-center gap-2"
+            >
+              <span>⬇️</span>
+              <span>Download PNG</span>
+            </button>
+            <button
+              type="button"
+              id="photo-copy-btn"
+              onclick="copyPhotoToKeyboard()"
+              class="px-4 py-3 rounded-2xl bg-ink text-white font-display font-bold text-sm border-2 border-ink shadow-tactile btn-pop flex items-center justify-center gap-2"
+            >
+              <span>⌨️</span>
+              <span id="photo-copy-label">Copy to Keyboard</span>
+            </button>
+          </div>
+
+          <!-- Instant Image Preview & Fallback Save Strip -->
+          <div id="photo-save-strip" class="w-full rounded-2xl bg-purple-50 border-2 border-ink p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-ink">🖼️ Ready-to-Save Photo Sticker</span>
+              <span class="text-[11px] font-semibold text-slate-600">Right-click / Long-press to save</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="w-16 h-16 rounded-xl checkerboard border border-ink p-1 shrink-0 flex items-center justify-center">
+                <img
+                  id="photo-preview-img"
+                  alt="Generated Photo Emoji Sticker"
+                  class="w-full h-full object-contain select-all"
+                />
+              </div>
+              <div class="flex-1 min-w-0 space-y-1.5">
+                <p id="photo-save-status" class="text-[11px] text-slate-700 leading-snug">
+                  Drag or zoom your photo, pick a style &amp; accessories, then download or copy to keyboard.
+                </p>
+                <div class="flex flex-wrap gap-1.5">
+                  <a
+                    id="photo-direct-link"
+                    href="#"
+                    download="photo-emoji-sticker.png"
+                    class="px-2.5 py-1 rounded-lg bg-mint text-white border border-ink text-[11px] font-bold hover:opacity-95 inline-flex items-center gap-1"
+                  >
+                    <span>💾</span> Save File Link
+                  </a>
+                  <button
+                    type="button"
+                    onclick="copyPhotoToKeyboard()"
+                    class="px-2.5 py-1 rounded-lg bg-white text-ink border border-ink text-[11px] font-bold hover:bg-slate-100 inline-flex items-center gap-1"
+                  >
+                    <span>📋</span> Copy PNG
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Save / Share Fallback Modal (Opens on Download when helpful) -->
+  <div
+    id="save-modal"
+    class="hidden fixed inset-0 z-50 bg-ink/65 backdrop-blur-xs flex items-center justify-center p-4"
+    onclick="closeSaveModal(event)"
+  >
+    <div
+      class="bg-white rounded-3xl border-2 border-ink shadow-2xl max-w-sm w-full p-5 sm:p-6 text-center space-y-4 animate-pop-in"
+      onclick="event.stopPropagation()"
+    >
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-lg text-ink flex items-center gap-2">
+          <span>🎉</span> Sticker Ready!
+        </h3>
+        <button
+          type="button"
+          onclick="closeSaveModal()"
+          class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 border border-ink text-ink font-bold flex items-center justify-center"
+          aria-label="Close modal"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="w-48 h-48 mx-auto rounded-2xl checkerboard border-2 border-ink p-3 flex items-center justify-center">
+        <img
+          id="modal-sticker-img"
+          src=""
+          alt="Exported Emoji Sticker"
+          class="w-full h-full object-contain select-all"
+        />
+      </div>
+
+      <p id="modal-save-note" class="text-xs text-slate-700 bg-amber-50 border border-amber-300 rounded-xl p-2.5 leading-relaxed">
+        Direct PNG download triggered. If your browser or preview frame blocks auto-downloads, <strong>long-press</strong> or <strong>right-click</strong> the sticker above to save it.
+      </p>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <a
+          id="modal-direct-link"
+          href="#"
+          download="sticker.png"
+          class="px-3 py-2.5 rounded-xl bg-mint text-white border-2 border-ink shadow-tactileMint btn-pop font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5"
+        >
+          <span>💾</span> Save PNG
+        </a>
+        <button
+          type="button"
+          onclick="copyModalStickerToKeyboard()"
+          class="px-3 py-2.5 rounded-xl bg-ink text-white border-2 border-ink shadow-tactile btn-pop font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5"
+        >
+          <span>⌨️</span> Copy PNG
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. EMOJI PANTRY & QUICK COMBOS DATA (Zero External Image Dependencies)
+    // =========================================================================
+    const EMOJI_PANTRY = [
+      // Smileys
+      { emoji: '😎', name: 'Cool Sunglasses', cat: 'Smileys' },
+      { emoji: '🥶', name: 'Freezing Cold', cat: 'Smileys' },
+      { emoji: '🤩', name: 'Star Struck', cat: 'Smileys' },
+      { emoji: '🥳', name: 'Party Face', cat: 'Smileys' },
+      { emoji: '😭', name: 'Loudly Crying', cat: 'Smileys' },
+      { emoji: '🤯', name: 'Exploding Head', cat: 'Smileys' },
+      { emoji: '🥰', name: 'Smiling Hearts', cat: 'Smileys' },
+      { emoji: '🤡', name: 'Clown Face', cat: 'Smileys' },
+      { emoji: '👻', name: 'Ghost', cat: 'Smileys' },
+      { emoji: '💀', name: 'Skull', cat: 'Smileys' },
+      { emoji: '🤖', name: 'Robot', cat: 'Smileys' },
+      { emoji: '👽', name: 'Alien', cat: 'Smileys' },
+
+      // Animals
+      { emoji: '🐱', name: 'Cat Face', cat: 'Animals' },
+      { emoji: '🐶', name: 'Dog Face', cat: 'Animals' },
+      { emoji: '🐸', name: 'Frog Face', cat: 'Animals' },
+      { emoji: '🦊', name: 'Fox Face', cat: 'Animals' },
+      { emoji: '🐼', name: 'Panda Face', cat: 'Animals' },
+      { emoji: '🦁', name: 'Lion Face', cat: 'Animals' },
+      { emoji: '🐷', name: 'Pig Face', cat: 'Animals' },
+      { emoji: '🦄', name: 'Unicorn', cat: 'Animals' },
+      { emoji: '🐙', name: 'Octopus', cat: 'Animals' },
+      { emoji: '🐝', name: 'Honeybee', cat: 'Animals' },
+
+      // Food
+      { emoji: '🍕', name: 'Pizza Slice', cat: 'Food' },
+      { emoji: '🍓', name: 'Strawberry', cat: 'Food' },
+      { emoji: '🍔', name: 'Burger', cat: 'Food' },
+      { emoji: '🍩', name: 'Doughnut', cat: 'Food' },
+      { emoji: '🥑', name: 'Avocado', cat: 'Food' },
+      { emoji: '🌮', name: 'Taco', cat: 'Food' },
+      { emoji: '🧋', name: 'Bubble Tea', cat: 'Food' },
+      { emoji: '🍦', name: 'Ice Cream', cat: 'Food' },
+
+      // Hearts
+      { emoji: '❤️', name: 'Red Heart', cat: 'Hearts' },
+      { emoji: '💖', name: 'Sparkling Heart', cat: 'Hearts' },
+      { emoji: '🔥', name: 'Fire', cat: 'Hearts' },
+      { emoji: '✨', name: 'Sparkles', cat: 'Hearts' },
+      { emoji: '💘', name: 'Heart Arrow', cat: 'Hearts' },
+      { emoji: '💯', name: 'Hundred Points', cat: 'Hearts' },
+
+      // Nature
+      { emoji: '🌈', name: 'Rainbow', cat: 'Nature' },
+      { emoji: '☀️', name: 'Sun', cat: 'Nature' },
+      { emoji: '🌙', name: 'Crescent Moon', cat: 'Nature' },
+      { emoji: '⚡', name: 'High Voltage', cat: 'Nature' },
+      { emoji: '🌸', name: 'Cherry Blossom', cat: 'Nature' },
+      { emoji: '🍄', name: 'Mushroom', cat: 'Nature' },
+
+      // Objects
+      { emoji: '👑', name: 'Crown', cat: 'Objects' },
+      { emoji: '🚀', name: 'Rocket', cat: 'Objects' },
+      { emoji: '🎮', name: 'Video Game', cat: 'Objects' },
+      { emoji: '🎸', name: 'Guitar', cat: 'Objects' },
+      { emoji: '💎', name: 'Gem Stone', cat: 'Objects' },
+      { emoji: '🎉', name: 'Party Popper', cat: 'Objects' },
+    ];
+
+    const QUICK_COMBOS = [
+      { a: '😎', b: '🥶', mode: 'fusion' },
+      { a: '🐱', b: '🍕', mode: 'hat' },
+      { a: '💀', b: '🔥', mode: 'burst' },
+      { a: '🐸', b: '👑', mode: 'hat' },
+      { a: '🐶', b: '🌈', mode: 'split' },
+      { a: '🥰', b: '🍓', mode: 'fusion' },
+    ];
+
+    const PHOTO_STYLES = [
+      { id: 'glossy', label: 'Glossy 3D' },
+      { id: 'cartoon', label: 'Cartoon Pop' },
+      { id: 'pixel', label: 'Pixel 8-Bit' },
+      { id: 'sunny', label: 'Sunny Emoji' },
+      { id: 'comic', label: 'Comic Ink' },
+    ];
+
+    const PHOTO_ACCESSORIES = [
+      { emoji: '👑', label: 'Crown', xRatio: 0.5, yRatio: 0.14, scale: 0.28 },
+      { emoji: '😎', label: 'Shades', xRatio: 0.5, yRatio: 0.44, scale: 0.42 },
+      { emoji: '✨', label: 'Sparkles', xRatio: 0.8, yRatio: 0.24, scale: 0.24 },
+      { emoji: '🎀', label: 'Bow', xRatio: 0.5, yRatio: 0.16, scale: 0.25 },
+      { emoji: '🔥', label: 'Aura', xRatio: 0.2, yRatio: 0.26, scale: 0.25 },
+      { emoji: '🌸', label: 'Blush', xRatio: 0.78, yRatio: 0.62, scale: 0.22 },
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const appState = {
+      activeTab: 'kitchen',
+      slotA: '😎',
+      slotB: '🥶',
+      activeSlot: 'A',
+      mashupMode: 'fusion',
+      kitchenSize: 512,
+      selectedCategory: 'All',
+      recentCreations: [],
+
+      // Photo to Emoji state
+      photoImage: null, // HTMLCanvasElement or HTMLImageElement
+      photoZoom: 1.0,
+      photoPanX: 0,
+      photoPanY: 0,
+      photoShape: 'circle',
+      photoStyle: 'glossy',
+      photoAccessories: [],
+      isDraggingPhoto: false,
+      dragStartX: 0,
+      dragStartY: 0,
+
+      // Last exported blob/dataUrl for modal copy
+      lastModalBlob: null,
+      lastModalFilename: 'sticker.png',
+    };
+
+    // =========================================================================
+    // 3. STATUS FEEDBACK HELPER
+    // =========================================================================
+    function setStatus(message, type = 'info') {
+      const msgEl = document.getElementById('status-message');
+      const dotEl = document.getElementById('status-dot');
+      if (!msgEl || !dotEl) return;
+
+      msgEl.textContent = message;
+      dotEl.className = 'w-2 h-2 rounded-full shrink-0 ';
+      if (type === 'success') {
+        dotEl.className += 'bg-emerald-400';
+      } else if (type === 'warn') {
+        dotEl.className += 'bg-amber-400';
+      } else if (type === 'error') {
+        dotEl.className += 'bg-rose-400';
+      } else {
+        dotEl.className += 'bg-sky-400';
+      }
+    }
+
+    // =========================================================================
+    // 4. TAB SWITCHING & KEYBOARD SHORTCUTS
+    // =========================================================================
+    function switchMode(tab) {
+      appState.activeTab = tab;
+      const kitchenPanel = document.getElementById('panel-kitchen');
+      const photoPanel = document.getElementById('panel-photo');
+      const kitchenBtn = document.getElementById('tab-btn-kitchen');
+      const photoBtn = document.getElementById('tab-btn-photo');
+
+      if (tab === 'kitchen') {
+        kitchenPanel.classList.remove('hidden');
+        photoPanel.classList.add('hidden');
+
+        kitchenBtn.className = 'px-3.5 py-2 rounded-xl font-display font-semibold text-xs sm:text-sm bg-berry text-white border-2 border-ink shadow-tactileSm btn-pop flex items-center gap-1.5';
+        kitchenBtn.setAttribute('aria-selected', 'true');
+
+        photoBtn.className = 'px-3.5 py-2 rounded-xl font-display font-semibold text-xs sm:text-sm text-ink hover:bg-white/80 border-2 border-transparent btn-pop flex items-center gap-1.5';
+        photoBtn.setAttribute('aria-selected', 'false');
+
+        renderKitchen(false);
+        setStatus('Switched to Emoji Kitchen. Mix two emojis or click Download PNG / Copy to Keyboard.', 'info');
+      } else {
+        photoPanel.classList.remove('hidden');
+        kitchenPanel.classList.add('hidden');
+
+        photoBtn.className = 'px-3.5 py-2 rounded-xl font-display font-semibold text-xs sm:text-sm bg-grape text-white border-2 border-ink shadow-tactileSm btn-pop flex items-center gap-1.5';
+        photoBtn.setAttribute('aria-selected', 'true');
+
+        kitchenBtn.className = 'px-3.5 py-2 rounded-xl font-display font-semibold text-xs sm:text-sm text-ink hover:bg-white/80 border-2 border-transparent btn-pop flex items-center gap-1.5';
+        kitchenBtn.setAttribute('aria-selected', 'false');
+
+        renderPhotoEmoji();
+        setStatus('Switched to Photo to Emoji. Drag to pan, zoom, pick a style or accessories, then export.', 'info');
+      }
+    }
+
+    function setupGlobalShortcuts() {
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
+          const activeTag = document.activeElement ? document.activeElement.tagName : '';
+          const selectedText = window.getSelection ? window.getSelection().toString() : '';
+          if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || selectedText.length > 0) {
+            return;
+          }
+          e.preventDefault();
+          if (appState.activeTab === 'kitchen') {
+            copyKitchenToKeyboard();
+          } else {
+            copyPhotoToKeyboard();
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 5. EMOJI KITCHEN LOGIC & LOCAL CANVAS COMPOSITING
+    // =========================================================================
+    function initKitchenUI() {
+      // Quick combos
+      const combosEl = document.getElementById('quick-combos-container');
+      combosEl.innerHTML = '';
+      QUICK_COMBOS.forEach((combo) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-butter border-2 border-ink shadow-tactileSm btn-pop text-xs font-bold flex items-center gap-1.5';
+        btn.innerHTML = `<span class="emoji-glyph text-sm">${combo.a}</span><span>+</span><span class="emoji-glyph text-sm">${combo.b}</span>`;
+        btn.onclick = () => {
+          appState.slotA = combo.a;
+          appState.slotB = combo.b;
+          appState.mashupMode = combo.mode;
+          document.getElementById('mashup-mode').value = combo.mode;
+          updateSlotUI();
+          renderKitchen(true);
+          setStatus(`Mixed Quick Combo: ${combo.a} + ${combo.b} (${combo.mode})`, 'success');
+        };
+        combosEl.appendChild(btn);
+      });
+
+      // Categories
+      const categories = ['All', 'Smileys', 'Animals', 'Food', 'Hearts', 'Nature', 'Objects'];
+      const catEl = document.getElementById('pantry-categories');
+      catEl.innerHTML = '';
+      categories.forEach((cat) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.cat = cat;
+        const active = appState.selectedCategory === cat;
+        btn.className = `pantry-cat-btn px-3 py-1 rounded-full border-2 border-ink text-xs font-extrabold transition ${
+          active ? 'bg-butter text-ink shadow-tactileSm' : 'bg-white text-slate-700 hover:bg-slate-100'
+        }`;
+        btn.textContent = cat;
+        btn.onclick = () => {
+          appState.selectedCategory = cat;
+          document.querySelectorAll('.pantry-cat-btn').forEach((b) => {
+            const isSel = b.dataset.cat === cat;
+            b.className = `pantry-cat-btn px-3 py-1 rounded-full border-2 border-ink text-xs font-extrabold transition ${
+              isSel ? 'bg-butter text-ink shadow-tactileSm' : 'bg-white text-slate-700 hover:bg-slate-100'
+            }`;
+          });
+          renderPantry();
+        };
+        catEl.appendChild(btn);
+      });
+
+      updateSlotUI();
+      renderPantry();
+    }
+
+    function setActiveSlot(slot) {
+      appState.activeSlot = slot;
+      updateSlotUI();
+      setStatus(`Slot ${slot} selected. Tap any emoji in the pantry to place it in Slot ${slot}.`, 'info');
+    }
+
+    function updateSlotUI() {
+      const btnA = document.getElementById('slot-a-btn');
+      const btnB = document.getElementById('slot-b-btn');
+      document.getElementById('slot-a-glyph').textContent = appState.slotA;
+      document.getElementById('slot-b-glyph').textContent = appState.slotB;
+
+      const infoA = EMOJI_PANTRY.find((e) => e.emoji === appState.slotA);
+      const infoB = EMOJI_PANTRY.find((e) => e.emoji === appState.slotB);
+      document.getElementById('slot-a-label').textContent = infoA ? infoA.name : 'Selected';
+      document.getElementById('slot-b-label').textContent = infoB ? infoB.name : 'Selected';
+
+      if (appState.activeSlot === 'A') {
+        btnA.className = 'p-3.5 sm:p-4 rounded-2xl border-2 border-ink bg-amber-50 ring-4 ring-berry/25 text-left transition flex items-center justify-between gap-2';
+        btnB.className = 'p-3.5 sm:p-4 rounded-2xl border-2 border-ink bg-white hover:bg-slate-50 text-left transition flex items-center justify-between gap-2';
+      } else {
+        btnB.className = 'p-3.5 sm:p-4 rounded-2xl border-2 border-ink bg-purple-50 ring-4 ring-grape/25 text-left transition flex items-center justify-between gap-2';
+        btnA.className = 'p-3.5 sm:p-4 rounded-2xl border-2 border-ink bg-white hover:bg-slate-50 text-left transition flex items-center justify-between gap-2';
+      }
+    }
+
+    function swapSlots() {
+      const temp = appState.slotA;
+      appState.slotA = appState.slotB;
+      appState.slotB = temp;
+      updateSlotUI();
+      renderKitchen(true);
+      setStatus(`Swapped slots: ${appState.slotA} + ${appState.slotB}`, 'info');
+    }
+
+    function randomizeMashup() {
+      const modes = ['fusion', 'hat', 'split', 'burst'];
+      const idxA = Math.floor(Math.random() * EMOJI_PANTRY.length);
+      let idxB = Math.floor(Math.random() * EMOJI_PANTRY.length);
+      if (idxB === idxA) idxB = (idxA + 1) % EMOJI_PANTRY.length;
+
+      appState.slotA = EMOJI_PANTRY[idxA].emoji;
+      appState.slotB = EMOJI_PANTRY[idxB].emoji;
+      appState.mashupMode = modes[Math.floor(Math.random() * modes.length)];
+      document.getElementById('mashup-mode').value = appState.mashupMode;
+
+      updateSlotUI();
+      renderKitchen(true);
+      setStatus(`Surprise mashup: ${appState.slotA} + ${appState.slotB} (${appState.mashupMode})`, 'success');
+    }
+
+    function updateKitchenSettings() {
+      appState.mashupMode = document.getElementById('mashup-mode').value;
+      appState.kitchenSize = parseInt(document.getElementById('kitchen-export-size').value, 10) || 512;
+      renderKitchen(true);
+    }
+
+    function clearPantrySearch() {
+      document.getElementById('pantry-search').value = '';
+      renderPantry();
+    }
+
+    function renderPantry() {
+      const query = (document.getElementById('pantry-search').value || '').trim().toLowerCase();
+      const grid = document.getElementById('pantry-grid');
+      grid.innerHTML = '';
+
+      const filtered = EMOJI_PANTRY.filter((item) => {
+        const matchesCat = appState.selectedCategory === 'All' || item.cat === appState.selectedCategory;
+        const matchesQuery = !query || item.name.toLowerCase().includes(query) || item.emoji.includes(query);
+        return matchesCat && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-6 text-xs font-semibold text-slate-500">No emojis match "${query}".</div>`;
+        return;
+      }
+
+      filtered.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.title = `${item.name} (${item.cat})`;
+        btn.className = 'aspect-square rounded-2xl border-2 border-ink bg-cream hover:bg-butter active:translate-y-0.5 transition flex items-center justify-center text-2xl sm:text-3xl emoji-glyph';
+        btn.textContent = item.emoji;
+        btn.onclick = () => {
+          if (appState.activeSlot === 'A') {
+            appState.slotA = item.emoji;
+            appState.activeSlot = 'B';
+          } else {
+            appState.slotB = item.emoji;
+            appState.activeSlot = 'A';
+          }
+          updateSlotUI();
+          renderKitchen(true);
+          setStatus(`Placed ${item.emoji} (${item.name}). Next tap goes to Slot ${appState.activeSlot}.`, 'success');
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    // Draws an emoji centered on any 2D context at a given pixel size
+    function drawGlyph(ctx, emoji, cx, cy, fontSize, alpha = 1, angleRad = 0) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(cx, cy);
+      if (angleRad !== 0) ctx.rotate(angleRad);
+      ctx.font = `${Math.round(fontSize)}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(emoji, 0, Math.round(fontSize * 0.04));
+      ctx.restore();
+    }
+
+    // Draws a crisp white die-cut sticker outline around a transparent source canvas
+    function drawStickerBorder(targetCtx, sourceCanvas, size, outlinePx) {
+      const temp = document.createElement('canvas');
+      temp.width = size;
+      temp.height = size;
+      const tCtx = temp.getContext('2d');
+
+      const steps = 24;
+      for (let i = 0; i < steps; i++) {
+        const theta = (i / steps) * Math.PI * 2;
+        const dx = Math.cos(theta) * outlinePx;
+        const dy = Math.sin(theta) * outlinePx;
+        tCtx.drawImage(sourceCanvas, dx, dy);
+      }
+      tCtx.globalCompositeOperation = 'source-in';
+      tCtx.fillStyle = '#FFFFFF';
+      tCtx.fillRect(0, 0, size, size);
+
+      targetCtx.drawImage(temp, 0, 0);
+      targetCtx.drawImage(sourceCanvas, 0, 0);
+    }
+
+    // Builds a clean, untainted mashup canvas of exact pixel dimensions `size`
+    function buildKitchenMashupCanvas(size = 512) {
+      const artCanvas = document.createElement('canvas');
+      artCanvas.width = size;
+      artCanvas.height = size;
+      const ctx = artCanvas.getContext('2d');
+
+      const a = appState.slotA;
+      const b = appState.slotB;
+      const mode = appState.mashupMode;
+
+      // Subtle sticker aura glow behind composition
+      const grad = ctx.createRadialGradient(size * 0.5, size * 0.5, size * 0.08, size * 0.5, size * 0.5, size * 0.44);
+      grad.addColorStop(0, 'rgba(255, 230, 109, 0.28)');
+      grad.addColorStop(1, 'rgba(255, 230, 109, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(size * 0.5, size * 0.5, size * 0.44, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (mode === 'hat') {
+        // Base A large in center, B perched as a playful topper/accessory
+        drawGlyph(ctx, a, size * 0.5, size * 0.56, size * 0.56, 1, 0);
+        drawGlyph(ctx, b, size * 0.68, size * 0.27, size * 0.29, 1, 0.22);
+      } else if (mode === 'split') {
+        // Left half clip A, right half clip B + subtle center accent
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, size * 0.5, size);
+        ctx.clip();
+        drawGlyph(ctx, a, size * 0.46, size * 0.52, size * 0.58, 1, -0.04);
+        ctx.restore();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(size * 0.5, 0, size * 0.5, size);
+        ctx.clip();
+        drawGlyph(ctx, b, size * 0.54, size * 0.52, size * 0.58, 1, 0.04);
+        ctx.restore();
+      } else if (mode === 'burst') {
+        // Central hero + orbiting accents
+        drawGlyph(ctx, a, size * 0.46, size * 0.52, size * 0.52, 1, -0.06);
+        drawGlyph(ctx, b, size * 0.68, size * 0.34, size * 0.32, 0.96, 0.18);
+        drawGlyph(ctx, b, size * 0.28, size * 0.72, size * 0.22, 0.85, -0.25);
+      } else {
+        // 'fusion' default blended overlap
+        drawGlyph(ctx, a, size * 0.43, size * 0.53, size * 0.50, 1, -0.08);
+        drawGlyph(ctx, b, size * 0.60, size * 0.47, size * 0.44, 0.92, 0.12);
+      }
+
+      const finalCanvas = document.createElement('canvas');
+      finalCanvas.width = size;
+      finalCanvas.height = size;
+      const fCtx = finalCanvas.getContext('2d');
+
+      const withBorder = document.getElementById('kitchen-outline').checked;
+      if (withBorder) {
+        const outlinePx = Math.max(4, Math.round(size * 0.026));
+        drawStickerBorder(fCtx, artCanvas, size, outlinePx);
+      } else {
+        fCtx.drawImage(artCanvas, 0, 0);
+      }
+
+      return finalCanvas;
+    }
+
+    function renderKitchen(recordHistory = false) {
+      const displayCanvas = document.getElementById('kitchen-canvas');
+      const ctx = displayCanvas.getContext('2d');
+      const size = displayCanvas.width;
+
+      const built = buildKitchenMashupCanvas(size);
+      ctx.clearRect(0, 0, size, size);
+      ctx.drawImage(built, 0, 0);
+
+      // Pop animation
+      displayCanvas.classList.remove('animate-pop-in');
+      void displayCanvas.offsetWidth;
+      displayCanvas.classList.add('animate-pop-in');
+
+      // Update badge & ready-to-save preview image
+      const modeLabelMap = {
+        fusion: 'Fusion',
+        hat: 'Hat & Topper',
+        split: 'Split Hybrid',
+        burst: 'Burst Combo',
+      };
+      document.getElementById('kitchen-formula-badge').textContent =
+        `${appState.slotA} + ${appState.slotB} • ${modeLabelMap[appState.mashupMode] || 'Fusion'}`;
+
+      syncKitchenPreviewImage(built);
+
+      if (recordHistory) {
+        saveRecentCreation(built, appState.slotA, appState.slotB, appState.mashupMode);
+      }
+    }
+
+    function syncKitchenPreviewImage(sourceCanvas) {
+      try {
+        const dataUrl = sourceCanvas.toDataURL('image/png');
+        const img = document.getElementById('kitchen-preview-img');
+        const link = document.getElementById('kitchen-direct-link');
+        img.src = dataUrl;
+        link.href = dataUrl;
+        link.download = `emoji-kitchen-${appState.slotA}-${appState.slotB}.png`;
+      } catch (err) {
+        // Safe fallback
+      }
+    }
+
+    // =========================================================================
+    // 6. RECENT CREATIONS (SAFE LOCALSTORAGE)
+    // =========================================================================
+    function saveRecentCreation(canvas, a, b, mode) {
+      try {
+        const dataUrl = canvas.toDataURL('image/png');
+        const entry = {
+          id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          a,
+          b,
+          mode,
+          dataUrl,
+        };
+        appState.recentCreations = [entry, ...appState.recentCreations].slice(0, 12);
+        localStorage.setItem('sticker_pop_recent_v1', JSON.stringify(appState.recentCreations));
+        renderRecentCreations();
+      } catch (err) {
+        // Ignore storage quota or private mode restrictions
+      }
+    }
+
+    function loadRecentCreations() {
+      try {
+        const raw = localStorage.getItem('sticker_pop_recent_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            appState.recentCreations = parsed.slice(0, 12);
+          }
+        }
+      } catch (err) {
+        appState.recentCreations = [];
+      }
+      renderRecentCreations();
+    }
+
+    function clearRecentCreations() {
+      appState.recentCreations = [];
+      try {
+        localStorage.removeItem('sticker_pop_recent_v1');
+      } catch (err) {
+        // Ignore
+      }
+      renderRecentCreations();
+      setStatus('Cleared recent creations history.', 'info');
+    }
+
+    function renderRecentCreations() {
+      const container = document.getElementById('recent-creations-grid');
+      container.innerHTML = '';
+
+      if (appState.recentCreations.length === 0) {
+        container.innerHTML = `<span class="text-xs text-slate-400">Your mashups will appear here automatically.</span>`;
+        return;
+      }
+
+      appState.recentCreations.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.title = `Load ${item.a} + ${item.b}`;
+        btn.className = 'w-16 h-16 rounded-2xl checkerboard border-2 border-ink hover:scale-105 transition p-1.5 shrink-0 flex items-center justify-center';
+        const img = document.createElement('img');
+        img.src = item.dataUrl;
+        img.alt = `${item.a} + ${item.b}`;
+        img.className = 'w-full h-full object-contain';
+        btn.appendChild(img);
+
+        btn.onclick = () => {
+          appState.slotA = item.a;
+          appState.slotB = item.b;
+          appState.mashupMode = item.mode || 'fusion';
+          document.getElementById('mashup-mode').value = appState.mashupMode;
+          updateSlotUI();
+          renderKitchen(false);
+          setStatus(`Loaded creation ${item.a} + ${item.b} into preview.`, 'success');
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    // =========================================================================
+    // 7. PHOTO TO EMOJI MAKER (UPLOAD, PRESETS, PAN/ZOOM, FILTERS, ACCESSORIES)
+    // =========================================================================
+    function initPhotoStudioUI() {
+      // Style pills
+      const stylesContainer = document.getElementById('photo-style-pills');
+      stylesContainer.innerHTML = '';
+      PHOTO_STYLES.forEach((st) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.style = st.id;
+        const active = appState.photoStyle === st.id;
+        btn.className = `photo-style-btn px-2.5 py-2 rounded-xl border-2 border-ink text-xs font-bold transition ${
+          active ? 'bg-butter text-ink shadow-tactileSm' : 'bg-white text-slate-700 hover:bg-slate-100'
+        }`;
+        btn.textContent = st.label;
+        btn.onclick = () => {
+          appState.photoStyle = st.id;
+          document.querySelectorAll('.photo-style-btn').forEach((b) => {
+            const isSel = b.dataset.style === st.id;
+            b.className = `photo-style-btn px-2.5 py-2 rounded-xl border-2 border-ink text-xs font-bold transition ${
+              isSel ? 'bg-butter text-ink shadow-tactileSm' : 'bg-white text-slate-700 hover:bg-slate-100'
+            }`;
+          });
+          document.getElementById('photo-style-badge').textContent = st.label;
+          renderPhotoEmoji();
+          setStatus(`Applied "${st.label}" style filter.`, 'info');
+        };
+        stylesContainer.appendChild(btn);
+      });
+
+      // Accessory buttons
+      const accGrid = document.getElementById('photo-accessories-grid');
+      accGrid.innerHTML = '';
+      PHOTO_ACCESSORIES.forEach((acc) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-3 py-2 rounded-xl border-2 border-ink bg-cream hover:bg-amber-100 shadow-tactileSm btn-pop text-xs font-bold flex items-center gap-2';
+        btn.innerHTML = `<span class="emoji-glyph text-base">${acc.emoji}</span><span>${acc.label}</span>`;
+        btn.onclick = () => {
+          appState.photoAccessories.push({ ...acc });
+          renderPhotoEmoji();
+          setStatus(`Added ${acc.emoji} ${acc.label} accessory!`, 'success');
+        };
+        accGrid.appendChild(btn);
+      });
+
+      // Pointer drag-to-pan on photo canvas
+      const pCanvas = document.getElementById('photo-canvas');
+      pCanvas.addEventListener('pointerdown', (e) => {
+        appState.isDraggingPhoto = true;
+        appState.dragStartX = e.clientX - appState.photoPanX;
+        appState.dragStartY = e.clientY - appState.photoPanY;
+        pCanvas.setPointerCapture(e.pointerId);
+      });
+
+      pCanvas.addEventListener('pointermove', (e) => {
+        if (!appState.isDraggingPhoto) return;
+        appState.photoPanX = e.clientX - appState.dragStartX;
+        appState.photoPanY = e.clientY - appState.dragStartY;
+        renderPhotoEmoji();
+      });
+
+      const stopDrag = (e) => {
+        if (!appState.isDraggingPhoto) return;
+        appState.isDraggingPhoto = false;
+        try { pCanvas.releasePointerCapture(e.pointerId); } catch (err) {}
+      };
+      pCanvas.addEventListener('pointerup', stopDrag);
+      pCanvas.addEventListener('pointercancel', stopDrag);
+    }
+
+    function handlePhotoDragOver(e) {
+      e.preventDefault();
+      document.getElementById('photo-dropzone').classList.add('ring-4', 'ring-grape/30');
+    }
+
+    function handlePhotoDragLeave() {
+      document.getElementById('photo-dropzone').classList.remove('ring-4', 'ring-grape/30');
+    }
+
+    function handlePhotoDrop(e) {
+      e.preventDefault();
+      handlePhotoDragLeave();
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) loadImageFile(file);
+    }
+
+    function handlePhotoFileChange(e) {
+      const file = e.target.files && e.target.files[0];
+      if (file) loadImageFile(file);
+    }
+
+    function loadImageFile(file) {
+      if (!file.type || !file.type.startsWith('image/')) {
+        setStatus('Please select a valid image file (PNG, JPG, WebP).', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          appState.photoImage = img;
+          appState.photoPanX = 0;
+          appState.photoPanY = 0;
+          appState.photoZoom = 1.0;
+          document.getElementById('photo-zoom').value = '1';
+          document.getElementById('photo-zoom-readout').textContent = '1.00x';
+          renderPhotoEmoji();
+          setStatus(`Loaded photo "${file.name}". Drag to pan or add emoji accessories!`, 'success');
+        };
+        img.onerror = () => {
+          setStatus('Could not decode that image file.', 'error');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Draws built-in sample mascot portraits onto a 512x512 canvas (100% self-contained)
+    function loadSamplePortrait(kind, silent = false) {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+
+      if (kind === 'cat') {
+        const bg = ctx.createLinearGradient(0, 0, 512, 512);
+        bg.addColorStop(0, '#FDE68A');
+        bg.addColorStop(1, '#FDBA74');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, 512, 512);
+
+        // Ears
+        ctx.fillStyle = '#FB923C';
+        ctx.beginPath();
+        ctx.moveTo(110, 210); ctx.lineTo(145, 75); ctx.lineTo(235, 165); ctx.closePath(); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(402, 210); ctx.lineTo(367, 75); ctx.lineTo(277, 165); ctx.closePath(); ctx.fill();
+
+        // Head
+        ctx.beginPath();
+        ctx.arc(256, 280, 148, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Eyes & Nose & Whiskers
+        ctx.fillStyle = '#181826';
+        ctx.beginPath(); ctx.arc(205, 265, 18, 0, Math.PI * 2); ctx.arc(307, 265, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.arc(211, 259, 6, 0, Math.PI * 2); ctx.arc(313, 259, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FF5E7E';
+        ctx.beginPath(); ctx.arc(256, 302, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#181826'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(256, 315); ctx.quadraticCurveTo(232, 345, 212, 326);
+        ctx.moveTo(256, 315); ctx.quadraticCurveTo(280, 345, 300, 326);
+        ctx.stroke();
+      } else if (kind === 'sunny') {
+        const bg = ctx.createLinearGradient(0, 0, 512, 512);
+        bg.addColorStop(0, '#7DD3FC');
+        bg.addColorStop(1, '#BAE6FD');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, 512, 512);
+
+        // Sun rays
+        ctx.save();
+        ctx.translate(256, 256);
+        ctx.fillStyle = '#FACC15';
+        for (let i = 0; i < 12; i++) {
+          ctx.rotate(Math.PI / 6);
+          ctx.fillRect(-14, -225, 28, 48);
+        }
+        ctx.restore();
+
+        // Face
+        ctx.fillStyle = '#FFE66D';
+        ctx.beginPath(); ctx.arc(256, 256, 145, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#181826';
+        ctx.beginPath(); ctx.arc(210, 236, 16, 0, Math.PI * 2); ctx.arc(302, 236, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.lineWidth = 9; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(256, 272, 62, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+      } else if (kind === 'star') {
+        const bg = ctx.createLinearGradient(0, 0, 512, 512);
+        bg.addColorStop(0, '#DDD6FE');
+        bg.addColorStop(1, '#FBCFE8');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, 512, 512);
+
+        ctx.fillStyle = '#A855F7';
+        ctx.beginPath();
+        const spikes = 5, outerR = 175, innerR = 82;
+        for (let i = 0; i < spikes * 2; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const angle = (i * Math.PI) / spikes - Math.PI / 2;
+          const x = 256 + Math.cos(angle) * r;
+          const y = 264 + Math.sin(angle) * r;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.arc(220, 252, 15, 0, Math.PI * 2); ctx.arc(292, 252, 15, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(256, 278, 34, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+      } else {
+        // 'smiley'
+        const bg = ctx.createLinearGradient(0, 0, 512, 512);
+        bg.addColorStop(0, '#FEF08A');
+        bg.addColorStop(1, '#FDE047');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, 512, 512);
+
+        ctx.fillStyle = '#F59E0B';
+        ctx.beginPath(); ctx.arc(256, 256, 165, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#181826';
+        ctx.beginPath(); ctx.arc(202, 224, 20, 0, Math.PI * 2); ctx.arc(310, 224, 20, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FF5E7E';
+        ctx.beginPath(); ctx.arc(165, 275, 22, 0, Math.PI * 2); ctx.arc(347, 275, 22, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#181826'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(256, 265, 76, 0.12 * Math.PI, 0.88 * Math.PI); ctx.stroke();
+      }
+
+      appState.photoImage = c;
+      appState.photoPanX = 0;
+      appState.photoPanY = 0;
+      appState.photoZoom = 1.0;
+      document.getElementById('photo-zoom').value = '1';
+      document.getElementById('photo-zoom-readout').textContent = '1.00x';
+      renderPhotoEmoji();
+
+      if (!silent) {
+        const names = { cat: 'Cute Cat', sunny: 'Sunny Char', star: 'Star Mascot', smiley: 'Happy Smiley' };
+        setStatus(`Loaded "${names[kind] || 'Sample'}" portrait!`, 'success');
+      }
+    }
+
+    function updatePhotoControls() {
+      const z = parseFloat(document.getElementById('photo-zoom').value) || 1;
+      appState.photoZoom = z;
+      document.getElementById('photo-zoom-readout').textContent = `${z.toFixed(2)}x`;
+      renderPhotoEmoji();
+    }
+
+    function resetPhotoPanZoom() {
+      appState.photoZoom = 1.0;
+      appState.photoPanX = 0;
+      appState.photoPanY = 0;
+      document.getElementById('photo-zoom').value = '1';
+      document.getElementById('photo-zoom-readout').textContent = '1.00x';
+      renderPhotoEmoji();
+      setStatus('Reset photo zoom and pan to center.', 'info');
+    }
+
+    function setPhotoShape(shape) {
+      appState.photoShape = shape;
+      document.querySelectorAll('.photo-shape-btn').forEach((btn) => {
+        const active = btn.dataset.shape === shape;
+        btn.className = `photo-shape-btn px-3 py-2 rounded-xl border-2 border-ink shadow-tactileSm btn-pop text-xs font-bold ${
+          active ? 'bg-grape text-white' : 'bg-white text-ink'
+        }`;
+      });
+      renderPhotoEmoji();
+    }
+
+    function clearPhotoAccessories() {
+      appState.photoAccessories = [];
+      renderPhotoEmoji();
+      setStatus('Cleared all photo emoji accessories.', 'info');
+    }
+
+    function applyBadgeClip(ctx, size, shape) {
+      ctx.beginPath();
+      if (shape === 'circle') {
+        ctx.arc(size * 0.5, size * 0.5, size * 0.44, 0, Math.PI * 2);
+      } else if (shape === 'squircle') {
+        const pad = size * 0.07;
+        const w = size - pad * 2;
+        const r = size * 0.18;
+        ctx.roundRect(pad, pad, w, w, r);
+      } else {
+        // 'sticker' rounded badge
+        const pad = size * 0.08;
+        const w = size - pad * 2;
+        const r = size * 0.12;
+        ctx.roundRect(pad, pad, w, w, r);
+      }
+      ctx.closePath();
+    }
+
+    // Builds an untainted export-ready Photo Emoji canvas of exact pixel `size`
+    function buildPhotoStickerCanvas(size = 512) {
+      const innerCanvas = document.createElement('canvas');
+      innerCanvas.width = size;
+      innerCanvas.height = size;
+      const ctx = innerCanvas.getContext('2d');
+
+      // Clip to chosen badge shape
+      ctx.save();
+      applyBadgeClip(ctx, size, appState.photoShape);
+      ctx.clip();
+
+      if (appState.photoImage) {
+        const srcW = appState.photoImage.width || 512;
+        const srcH = appState.photoImage.height || 512;
+        const scaleToCover = Math.max(size / srcW, size / srcH) * appState.photoZoom;
+        const drawW = srcW * scaleToCover;
+        const drawH = srcH * scaleToCover;
+
+        // Scale pan relative to 300px preview box
+        const panFactor = size / 300;
+        const cx = size * 0.5 + appState.photoPanX * panFactor;
+        const cy = size * 0.5 + appState.photoPanY * panFactor;
+
+        // Apply style filter
+        const style = appState.photoStyle;
+        if (style === 'glossy') {
+          ctx.filter = 'contrast(1.14) saturate(1.32) brightness(1.04)';
+        } else if (style === 'cartoon') {
+          ctx.filter = 'contrast(1.28) saturate(1.55)';
+        } else if (style === 'sunny') {
+          ctx.filter = 'sepia(0.32) saturate(1.45) brightness(1.06)';
+        } else if (style === 'comic') {
+          ctx.filter = 'contrast(1.55) saturate(1.25)';
+        } else {
+          ctx.filter = 'none';
+        }
+
+        if (style === 'pixel') {
+          // Pixel 8-Bit mosaic via low-res intermediate canvas
+          const pxW = 48;
+          const pxH = 48;
+          const low = document.createElement('canvas');
+          low.width = pxW;
+          low.height = pxH;
+          const lCtx = low.getContext('2d');
+          lCtx.imageSmoothingEnabled = false;
+          const lScale = Math.max(pxW / srcW, pxH / srcH) * appState.photoZoom;
+          const lDrawW = srcW * lScale;
+          const lDrawH = srcH * lScale;
+          lCtx.drawImage(
+            appState.photoImage,
+            pxW * 0.5 + (appState.photoPanX * panFactor * (pxW / size)) - lDrawW * 0.5,
+            pxH * 0.5 + (appState.photoPanY * panFactor * (pxH / size)) - lDrawH * 0.5,
+            lDrawW,
+            lDrawH
+          );
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(low, 0, 0, size, size);
+        } else {
+          ctx.drawImage(appState.photoImage, cx - drawW * 0.5, cy - drawH * 0.5, drawW, drawH);
+        }
+
+        ctx.filter = 'none';
+
+        // Glossy top highlight sheen for Glossy 3D
+        if (style === 'glossy') {
+          const sheen = ctx.createLinearGradient(0, size * 0.08, 0, size * 0.55);
+          sheen.addColorStop(0, 'rgba(255, 255, 255, 0.42)');
+          sheen.addColorStop(1, 'rgba(255, 255, 255, 0.0)');
+          ctx.fillStyle = sheen;
+          ctx.fillRect(0, 0, size, size * 0.55);
+        }
+      }
+
+      ctx.restore();
+
+      // Stamp emoji accessories
+      appState.photoAccessories.forEach((acc) => {
+        drawGlyph(
+          ctx,
+          acc.emoji,
+          size * acc.xRatio,
+          size * acc.yRatio,
+          size * acc.scale,
+          1,
+          0
+        );
+      });
+
+      // Die-cut sticker border around shape
+      const finalCanvas = document.createElement('canvas');
+      finalCanvas.width = size;
+      finalCanvas.height = size;
+      const fCtx = finalCanvas.getContext('2d');
+
+      const borderWidth = Math.max(5, Math.round(size * 0.022));
+      drawStickerBorder(fCtx, innerCanvas, size, borderWidth);
+
+      return finalCanvas;
+    }
+
+    function renderPhotoEmoji() {
+      const displayCanvas = document.getElementById('photo-canvas');
+      const ctx = displayCanvas.getContext('2d');
+      const size = displayCanvas.width;
+
+      const built = buildPhotoStickerCanvas(size);
+      ctx.clearRect(0, 0, size, size);
+      ctx.drawImage(built, 0, 0);
+
+      syncPhotoPreviewImage(built);
+    }
+
+    function syncPhotoPreviewImage(sourceCanvas) {
+      try {
+        const dataUrl = sourceCanvas.toDataURL('image/png');
+        document.getElementById('photo-preview-img').src = dataUrl;
+        const link = document.getElementById('photo-direct-link');
+        link.href = dataUrl;
+        link.download = 'photo-emoji-sticker.png';
+      } catch (err) {
+        // Safe fallback
+      }
+    }
+
+    // =========================================================================
+    // 8. EXPORT PIPELINE: DOWNLOAD PNG & KEYBOARD CLIPBOARD COPY
+    // =========================================================================
+    function canvasToBlobAsync(canvas) {
+      return new Promise((resolve, reject) => {
+        try {
+          if (typeof canvas.toBlob === 'function') {
+            canvas.toBlob((blob) => {
+              if (blob) {
+                resolve(blob);
+              } else {
+                resolve(dataUrlToBlob(canvas.toDataURL('image/png')));
+              }
+            }, 'image/png');
+          } else {
+            resolve(dataUrlToBlob(canvas.toDataURL('image/png')));
+          }
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    function dataUrlToBlob(dataUrl) {
+      const parts = dataUrl.split(',');
+      const mimeMatch = parts[0].match(/:(.*?);/);
+      const mime = mimeMatch ? mimeMatch[1] : 'image/png';
+      const byteString = atob(parts[1]);
+      const len = byteString.length;
+      const arr = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        arr[i] = byteString.charCodeAt(i);
+      }
+      return new Blob([arr], { type: mime });
+    }
+
+    async function triggerDownloadAndPreview(exportCanvas, filename, statusNoteElId) {
+      const blob = await canvasToBlobAsync(exportCanvas);
+      const dataUrl = exportCanvas.toDataURL('image/png');
+      const blobUrl = URL.createObjectURL(blob);
+
+      appState.lastModalBlob = blob;
+      appState.lastModalFilename = filename;
+
+      // 1. Trigger standard <a download> click
+      let anchorTriggered = false;
+      try {
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = filename;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        anchorTriggered = true;
+      } catch (err) {
+        anchorTriggered = false;
+      }
+
+      // 2. Update inline save strip & modal <img> so saving always works even in sandboxed frames
+      if (statusNoteElId) {
+        const note = document.getElementById(statusNoteElId);
+        if (note) {
+          note.textContent = anchorTriggered
+            ? `Saved ${filename} (${exportCanvas.width}×${exportCanvas.height}). You can also right-click / long-press the preview.`
+            : `Auto-download restricted by frame. Right-click / long-press the sticker or click Save PNG in the dialog.`;
+        }
+      }
+
+      const modalImg = document.getElementById('modal-sticker-img');
+      const modalLink = document.getElementById('modal-direct-link');
+      const modalNote = document.getElementById('modal-save-note');
+      modalImg.src = dataUrl;
+      modalLink.href = dataUrl;
+      modalLink.download = filename;
+      modalNote.innerHTML = anchorTriggered
+        ? `Generated <strong>${filename}</strong> (${exportCanvas.width}×${exportCanvas.height} PNG). If your preview frame blocks direct file downloads, <strong>long-press</strong> or <strong>right-click</strong> the sticker above to save.`
+        : `Your browser/preview frame blocked automatic download. <strong>Long-press</strong> or <strong>right-click</strong> the sticker above to save, or click <strong>Save PNG</strong>.`;
+
+      document.getElementById('save-modal').classList.remove('hidden');
+
+      setStatus(
+        anchorTriggered
+          ? `Download started: ${filename} (${exportCanvas.width}×${exportCanvas.height})`
+          : `Sticker ready in preview modal (${filename}). Long-press or right-click to save.`,
+        'success'
+      );
+
+      setTimeout(() => {
+        try { URL.revokeObjectURL(blobUrl); } catch (err) {}
+      }, 30000);
+    }
+
+    function closeSaveModal(e) {
+      if (e && e.target !== e.currentTarget) return;
+      document.getElementById('save-modal').classList.add('hidden');
+    }
+
+    async function copyBlobWithFallback(blob, labelElId) {
+      let copiedImage = false;
+      try {
+        if (navigator.clipboard && typeof window.ClipboardItem === 'function') {
+          await navigator.clipboard.write([
+            new ClipboardItem({ 'image/png': blob })
+          ]);
+          copiedImage = true;
+        }
+      } catch (err) {
+        copiedImage = false;
+      }
+
+      const labelEl = labelElId ? document.getElementById(labelElId) : null;
+      const prevText = labelEl ? labelEl.textContent : 'Copy to Keyboard';
+
+      if (copiedImage) {
+        if (labelEl) {
+          labelEl.textContent = '✓ Copied PNG!';
+          setTimeout(() => { labelEl.textContent = prevText; }, 2000);
+        }
+        setStatus('✓ Copied PNG to Keyboard! Press Ctrl+V / Cmd+V to paste in chat.', 'success');
+        return;
+      }
+
+      // Fallback when browser/iframe blocks image clipboard write
+      let copiedTextFallback = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(`${appState.slotA}${appState.slotB}`);
+          copiedTextFallback = true;
+        }
+      } catch (err) {
+        copiedTextFallback = false;
+      }
+
+      if (labelEl) {
+        labelEl.textContent = 'Ready to Save/Copy';
+        setTimeout(() => { labelEl.textContent = prevText; }, 2200);
+      }
+
+      // Open preview modal so user can right-click / long-press copy or save directly
+      const dataUrl = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.readAsDataURL(blob);
+      });
+      document.getElementById('modal-sticker-img').src = dataUrl;
+      document.getElementById('modal-direct-link').href = dataUrl;
+      document.getElementById('modal-direct-link').download = appState.lastModalFilename || 'sticker.png';
+      document.getElementById('modal-save-note').innerHTML =
+        `Browser/iframe restricted direct PNG clipboard write${copiedTextFallback ? ' (copied emoji text fallback)' : ''}. <strong>Right-click / long-press</strong> the sticker above to <strong>Copy Image</strong> or <strong>Save Image</strong>.`;
+      document.getElementById('save-modal').classList.remove('hidden');
+
+      setStatus('Clipboard image write restricted by browser/frame — opened sticker preview to right-click / long-press copy or save.', 'warn');
+    }
+
+    // Kitchen Export Actions
+    async function downloadKitchenPNG() {
+      const size = parseInt(document.getElementById('kitchen-export-size').value, 10) || 512;
+      const exportCanvas = buildKitchenMashupCanvas(size);
+      const filename = `emoji-kitchen-${size}px.png`;
+      await triggerDownloadAndPreview(exportCanvas, filename, 'kitchen-save-status');
+    }
+
+    async function copyKitchenToKeyboard() {
+      const size = parseInt(document.getElementById('kitchen-export-size').value, 10) || 512;
+      const exportCanvas = buildKitchenMashupCanvas(size);
+      appState.lastModalFilename = `emoji-kitchen-${size}px.png`;
+      const blob = await canvasToBlobAsync(exportCanvas);
+      await copyBlobWithFallback(blob, 'kitchen-copy-label');
+    }
+
+    // Photo Export Actions
+    async function downloadPhotoPNG() {
+      const size = parseInt(document.getElementById('photo-export-size').value, 10) || 512;
+      const exportCanvas = buildPhotoStickerCanvas(size);
+      const filename = `photo-emoji-${size}px.png`;
+      await triggerDownloadAndPreview(exportCanvas, filename, 'photo-save-status');
+    }
+
+    async function copyPhotoToKeyboard() {
+      const size = parseInt(document.getElementById('photo-export-size').value, 10) || 512;
+      const exportCanvas = buildPhotoStickerCanvas(size);
+      appState.lastModalFilename = `photo-emoji-${size}px.png`;
+      const blob = await canvasToBlobAsync(exportCanvas);
+      await copyBlobWithFallback(blob, 'photo-copy-label');
+    }
+
+    async function copyModalStickerToKeyboard() {
+      if (appState.lastModalBlob) {
+        await copyBlobWithFallback(appState.lastModalBlob, null);
+      }
+    }
+
+    // =========================================================================
+    // 9. BOOTSTRAP
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        setupGlobalShortcuts();
+        initKitchenUI();
+        loadRecentCreations();
+        renderKitchen(true);
+
+        initPhotoStudioUI();
+        loadSamplePortrait('cat', true);
+      } catch (err) {
+        setStatus(`Initialization error: ${err.message}`, 'error');
+      }
+    });
+  </script>
+</body>
+          </html>
